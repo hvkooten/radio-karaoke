@@ -66,6 +66,9 @@ textarea{min-height:130px;resize:vertical;margin-bottom:10px}
 #infoBtn[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
 @media(max-width:900px){.info{position:absolute;inset:0;width:auto;border:0;background:#0d1424;z-index:3}}
 .m{display:none}
+.install{display:none;border-top:1px solid #2a3855;background:#16213a;padding:12px 14px}.install.on{display:flex;gap:12px;align-items:center}
+.install img{width:46px;height:46px;border-radius:11px;flex:none}.install p{margin:0 0 9px;font-size:15px;line-height:1.4}.install .b{min-height:44px;padding:0 14px;margin-right:6px}
+#installBtn{display:none}html.phone.caninstall details.more #installBtn{display:block;margin-top:14px}
 html.phone body{zoom:var(--z,1)}html.phone .app{height:calc(100vh / var(--z,1));height:calc(100dvh / var(--z,1))}
 /* Telefoon: staand en liggend */
 html.phone{-webkit-text-size-adjust:100%}
@@ -124,6 +127,7 @@ html.phone.land .status{flex:1;margin:0;text-align:left;font-size:12px}
 <div class="bar"><i id="progress"></i></div>
 </header>
 <div class="stage"><main class="lyrics" id="display"><noscript><p class="hint" style="padding-top:20vh">Dit is alleen een voorvertoning: scripts staan hier uit. Open deze pagina via een webadres in Safari of Chrome.</p></noscript></main><aside class="info empty" id="info" aria-label="Over de artiest en het nummer"></aside></div>
+<div class="install" id="install" role="region" aria-label="Op beginscherm zetten"><img src="icon-192.png" alt=""><div><p id="installText"></p><button class="b primary" id="installYes">Toevoegen</button><button class="b" id="installNo">Niet nu</button></div></div>
 <div class="dock">
 <div class="controls">
 <button class="b primary" id="radio">▶ Start radio</button>
@@ -138,6 +142,7 @@ html.phone.land .status{flex:1;margin:0;text-align:left;font-size:12px}
 </div>
 </div>
 <details class="more" id="settings"><summary>Instellingen en handmatig invoeren</summary>
+<button class="b" id="installBtn">Zet op beginscherm</button>
 <div class="settings">
 <label>Tekstgrootte <input id="fontSize" type="range" min="16" max="80" value="40"><strong id="fontValue"></strong></label>
 <label>Felle regels vooruit <input id="ahead" type="range" min="1" max="12" value="5"><strong id="aheadValue"></strong></label>
@@ -479,6 +484,30 @@ $('infoBtn').onclick=()=>{const on=document.body.classList.contains('noinfo');if
 $('radio').onclick=()=>wantRadio?stopRadio():startRadio();
 $('earlier').onclick=()=>nudge(-.5);$('later').onclick=()=>nudge(.5);
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const z=STATIONS[e.key-1];if(z)return choose(z);if(e.key==='ArrowUp'){e.preventDefault();nudge(-.5)}if(e.key==='ArrowDown'){e.preventDefault();nudge(.5)}});
+/* ---------- Op beginscherm zetten (telefoon) ---------- */
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const isApp=()=>navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+let installEvent=null;
+document.documentElement.classList.toggle('caninstall',!isApp());
+function installBox(text,ask){
+$('installText').textContent=text;$('installYes').style.display=ask?'':'none';$('installNo').textContent=ask?'Niet nu':'Sluiten';
+$('install').classList.add('on');center();
+}
+function installClose(){$('install').classList.remove('on');center()}
+async function installNow(){
+if(installEvent){ // Android: het venster van de browser zelf, mag maar één keer per aanbod
+const e=installEvent;installEvent=null;installClose();
+try{await e.prompt();const c=await e.userChoice;if(c.outcome!=='accepted')say('Toevoegen kan later alsnog via ⚙.')}catch{installHelp()}
+}else installHelp();
+}
+function installHelp(){
+installBox(ios?'Tik in Safari op Deel (vierkantje met pijl omhoog, soms onder •••) en kies “Zet op beginscherm”.':'Tik op de drie puntjes van je browser en kies “Toevoegen aan startscherm” of “App installeren”.',false);
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
+addEventListener('appinstalled',()=>{installClose();document.documentElement.classList.remove('caninstall');say('Radio Karaoke staat op je telefoon.')});
+$('installYes').onclick=installNow;$('installNo').onclick=installClose;
+$('installBtn').onclick=()=>{scrollTo({top:0});installNow()};
+setTimeout(()=>{if(phone.matches&&!isApp()&&!store.get('installVraag',false)){store.set('installVraag',true);installBox('Radio Karaoke op je beginscherm zetten? Dan open je hem als een app.',true)}},1500);
 $('full').hidden=!document.documentElement.requestFullscreen;if($('full').hidden)$('full').style.display='none'; // iPhone kan dit niet
 $('more').onclick=()=>{$('settings').open=true;$('settings').scrollIntoView({behavior:'smooth'})};
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
