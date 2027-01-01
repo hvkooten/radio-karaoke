@@ -61,30 +61,50 @@ textarea{min-height:130px;resize:vertical;margin-bottom:10px}
 #infoBtn[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
 @media(max-width:900px){.info{position:absolute;inset:0;width:auto;border:0;background:#0d1424;z-index:3}}
 .m{display:none}
+html.phone body{zoom:var(--z,1)}html.phone .app{height:calc(100vh / var(--z,1));height:calc(100dvh / var(--z,1))}
 /* Telefoon: staand en liggend */
-@media (max-width:650px),(pointer:coarse) and (max-height:500px){
- html{-webkit-text-size-adjust:100%}
- button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
- .w,.info,#infoBtn,.show,.next{display:none}.m{display:inline}
- .now{padding:calc(8px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 8px calc(14px + env(safe-area-inset-left))}
- .stations{margin:0 -14px 8px;padding:0 14px}.stations button{padding:0 13px;height:40px;font-size:14px}
- .nowrow{gap:12px}.pos{font-size:30px}.track h1{font-size:22px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
- .artist{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tag{font-size:13px}.bar{margin-top:8px;height:3px}
- .lyrics{padding:0 10px;line-height:1.28;overscroll-behavior:contain}.line{padding:.3em 6px}.line.active{transform:none}.line:hover{background:none}.line:active{background:#ffffff14}
- .hint{font-size:17px;padding:0 10px}
- .dock{padding:8px calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
- .controls{flex-wrap:nowrap;gap:5px}.controls .b{height:46px;padding:0 10px;font-size:15px;white-space:nowrap}
- #radio,#earlier,#later{flex:1 1 auto;padding:0 6px}#full,#more{min-width:40px;padding:0}.delay{min-width:42px;font-size:13px}
- .status{font-size:13px;margin-top:6px;line-height:1.3}
- details.more .b{display:block;width:100%;min-height:46px;margin:0 0 10px;text-align:center}
- details.more{padding-bottom:calc(40px + env(safe-area-inset-bottom))}textarea,input.t{font-size:16px}.settings label{width:100%}.settings input{flex:1;min-width:0;height:32px}
-}
-@media (pointer:coarse) and (max-height:500px) and (orientation:landscape){
- .stations{margin-bottom:4px}.stations button{height:32px}
- .track{display:flex;align-items:baseline;gap:10px;white-space:nowrap;overflow:hidden}.track h1{font-size:19px;display:block;text-overflow:ellipsis;white-space:nowrap}.pos{font-size:22px}
- .bar{margin-top:4px}.now{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:5px}
- .dock{display:flex;align-items:center;gap:12px;padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}.controls{flex:1.4}.controls .b{height:38px}.status{flex:1;margin:0;text-align:left;font-size:12px}
-}
+html.phone{-webkit-text-size-adjust:100%}
+html.phone button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html.phone .w,html.phone .info,html.phone #infoBtn,html.phone .show,html.phone .next{display:none}
+html.phone .m{display:inline}
+html.phone .now{padding:calc(8px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 8px calc(14px + env(safe-area-inset-left))}
+html.phone .stations{margin:0 -14px 8px;padding:0 14px}
+html.phone .stations button{padding:0 13px;height:40px;font-size:14px}
+html.phone .nowrow{gap:12px}
+html.phone .pos{font-size:30px}
+html.phone .track h1{font-size:22px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.phone .artist{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.phone .tag{font-size:13px}
+html.phone .bar{margin-top:8px;height:3px}
+html.phone .lyrics{padding:0 10px;line-height:1.28;overscroll-behavior:contain}
+html.phone .line{padding:.3em 6px}
+html.phone .line.active{transform:none}
+html.phone .line:hover{background:none}
+html.phone .line:active{background:#ffffff14}
+html.phone .hint{font-size:17px;padding:0 10px}
+html.phone .dock{padding:8px calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+html.phone .controls{flex-wrap:nowrap;gap:5px}
+html.phone .controls .b{height:46px;padding:0 10px;font-size:15px;white-space:nowrap}
+html.phone #radio,html.phone #earlier,html.phone #later{flex:1 1 auto;padding:0 6px}
+html.phone #full,html.phone #more{min-width:40px;padding:0}
+html.phone .delay{min-width:42px;font-size:13px}
+html.phone .status{font-size:13px;margin-top:6px;line-height:1.3}
+html.phone details.more .b{display:block;width:100%;min-height:46px;margin:0 0 10px;text-align:center}
+html.phone details.more{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+html.phone textarea,html.phone input.t{font-size:16px}
+html.phone .settings label{width:100%}
+html.phone .settings input{flex:1;min-width:0;height:32px}
+html.phone.land .stations{margin-bottom:4px}
+html.phone.land .stations button{height:32px}
+html.phone.land .track{display:flex;align-items:baseline;gap:10px;white-space:nowrap;overflow:hidden}
+html.phone.land .track h1{font-size:19px;display:block;text-overflow:ellipsis;white-space:nowrap}
+html.phone.land .pos{font-size:22px}
+html.phone.land .bar{margin-top:4px}
+html.phone.land .now{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:5px}
+html.phone.land .dock{display:flex;align-items:center;gap:12px;padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}
+html.phone.land .controls{flex:1.4}
+html.phone.land .controls .b{height:38px}
+html.phone.land .status{flex:1;margin:0;text-align:left;font-size:12px}
 </style>
 </head>
 <body>
@@ -137,7 +157,19 @@ npo('r2','NPO Radio 2','nporadio2.nl','npo-radio-2','radio2'),
 npo('r3','NPO 3FM','npo3fm.nl','npo-3fm','3fm'),
 stw('538','Radio 538','RADIO538'),dpg('joe','JOE','joe'),dpg('q','Qmusic','qmusic'),
 stw('sky','Sky Radio','SKYRADIO'),stw('ver','Radio Veronica','VERONICA'),stw('100','100% NL','100PNL_MP3','100PNL_MP3_SC')];
-const phone=matchMedia('(max-width:650px),(pointer:coarse) and (max-height:500px)');
+// Telefoon herkennen, ook als de browser "desktopsite" gebruikt: dan is de pagina zo'n 980 px breed en schalen we zelf op.
+const phone={matches:false};
+function detectPhone(){
+ const a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height);
+ const touch=matchMedia('(pointer:coarse)').matches&&matchMedia('(hover:none)').matches&&(a<600||b/a>1.75);
+ const o=screen.orientation?.type,land=touch&&(o?o.startsWith('landscape'):innerWidth>innerHeight);
+ const was=phone.matches,root=document.documentElement,w=a<600?a:400;
+ phone.matches=touch||innerWidth<=650;
+ const want=land?w*b/a:w,z=touch&&innerWidth>want*1.25?innerWidth/want:1;
+ root.classList.toggle('phone',phone.matches);root.classList.toggle('land',land);root.style.setProperty('--z',z.toFixed(3));
+ return was!==phone.matches;
+}
+detectPhone();
 let st=null,upcoming=null,ended=false,polled=false,gen=0;
 const START_DELAY=5;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('t2k.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('t2k.'+k,JSON.stringify(v))}catch{}}};
@@ -343,8 +375,9 @@ async function loadInfo(t){
  if(phone.matches)return; // op de telefoon geen info, dus ook niet ophalen
 const id=t.id,box=$('info');box.replaceChildren();box.classList.add('empty');
 const [a,n]=await Promise.all([cached('a|'+norm(t.artist),()=>findArtist(t.artist)).catch(()=>null),cached('n|'+keyOf(t),()=>findSong(t.title,t.artist)).catch(()=>null)]);
-if(cur?.id!==id)return;
-if(a?.img){const i=new Image();i.alt='Foto van '+a.title;i.onerror=()=>i.remove();i.src=a.img;box.append(i)}
+if(cur?.id!==id||phone.matches)return;
+ box.replaceChildren(); // nooit dubbel, ook niet na draaien of schalen
+ if(a?.img){const i=new Image();i.alt='Foto van '+a.title;i.onerror=()=>i.remove();i.src=a.img;box.append(i)}
 if(a)box.append(block(a.title.replace(/\s*\([^)]*\)$/,''),a,260));
 if(n)box.append(block('Over “'+t.title+'”',n,300));
 box.classList.toggle('empty',!a&&!n);box.scrollTop=0;center();
@@ -440,7 +473,6 @@ $('earlier').onclick=()=>nudge(-.5);$('later').onclick=()=>nudge(.5);
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const z=STATIONS[e.key-1];if(z)return choose(z);if(e.key==='ArrowUp'){e.preventDefault();nudge(-.5)}if(e.key==='ArrowDown'){e.preventDefault();nudge(.5)}});
 $('full').hidden=!document.documentElement.requestFullscreen;if($('full').hidden)$('full').style.display='none'; // iPhone kan dit niet
 $('more').onclick=()=>{$('settings').open=true;$('settings').scrollIntoView({behavior:'smooth'})};
-phone.addEventListener('change',()=>{label();center();if(!phone.matches&&cur)loadInfo(cur)});
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
 $('forget').onclick=()=>{store.set('calib.'+st.id+'.pagina',[]);store.set('calib.'+st.id+'.extern',[]);songDelay.clear();say('Timing voor '+st.name+' gewist.')};
 $('useLyrics').onclick=()=>{const v=$('lyricsInput').value.trim();if(cur&&v){own.set(keyOf(cur),v);loadLyrics(cur);scrollTo({top:0})}};
@@ -449,7 +481,7 @@ $('clear').onclick=()=>{manual=null;scrollTo({top:0});tick()};
 function setting(id,out,unit,fn){const e=$(id),k=id+(phone.matches?'.telefoon':'');if(phone.matches&&id==='fontSize')e.value=27;e.value=store.get(k,e.value);const f=()=>{$(out).textContent=e.value+unit;store.set(k,e.value);fn(e.value)};e.oninput=f;f()}
 setting('fontSize','fontValue',' px',v=>{$('display').style.setProperty('--lyric-size',v+'px');center()});
 setting('ahead','aheadValue','',paint);
-addEventListener('resize',()=>center());
+addEventListener('resize',()=>{if(detectPhone()){label();if(cur)loadInfo(cur)}center()});
 let lock=null;async function awake(){try{if(!document.hidden)lock=await navigator.wakeLock?.request('screen')}catch{}}
 document.addEventListener('visibilitychange',()=>{awake();if(!document.hidden){tick();center()}});awake();
 setInfo(innerWidth>900&&store.get('info',true));
