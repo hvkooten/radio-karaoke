@@ -442,7 +442,7 @@ function center(smooth){
 const d=$('display'),e=lyr?.els?.[active];if(!e)return;
 d.scrollTo({top:e.offsetTop-d.clientHeight*.42+e.offsetHeight/2,behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'auto'});
 }
-function paint(){const ah=+$('ahead').value;lyr?.els?.forEach((e,i)=>{e.className='line'+(i===active?' active':i<active?' past':'')+(i>active+ah||i<active-2?' far':'')})}
+function paint(){const ah=+$('ahead').value;lyr?.els?.forEach((e,i)=>{e.className='line'+(i===active?' active':i<active?' past':'')+(i>active+ah||i<active-5?' far':'')})}
 function tick(){
 if(!st)return;
 const n=now(),t=manual||tracks.find(x=>x.start+delayFor(x)<=n)||tracks[tracks.length-1];
@@ -482,7 +482,7 @@ $('forget').onclick=()=>{store.set('calib.'+st.id+'.pagina',[]);store.set('calib
 $('useLyrics').onclick=()=>{const v=$('lyricsInput').value.trim();if(cur&&v){own.set(keyOf(cur),v);loadLyrics(cur);scrollTo({top:0})}};
 $('apply').onclick=()=>{const title=$('manualTitle').value.trim(),artist=$('manualArtist').value.trim();if(!title||!artist){say('Vul titel en artiest in.');return}manual={id:'m'+now(),title,artist,start:now(),end:now()+240,manual:true};scrollTo({top:0});tick()};
 $('clear').onclick=()=>{manual=null;scrollTo({top:0});tick()};
-function setting(id,out,unit,fn){const e=$(id),k=id+(phone.matches?(id==='ahead'?'.telefoon2':'.telefoon'):'');if(phone.matches)e.value=id==='fontSize'?27:2;e.value=store.get(k,e.value);const f=()=>{$(out).textContent=e.value+unit;store.set(k,e.value);fn(e.value)};e.oninput=f;f()}
+function setting(id,out,unit,fn){const e=$(id),k=id+(phone.matches?(id==='ahead'?'.telefoon3':'.telefoon'):'');if(phone.matches)e.value=id==='fontSize'?27:5;e.value=store.get(k,e.value);const f=()=>{$(out).textContent=e.value+unit;store.set(k,e.value);fn(e.value)};e.oninput=f;f()}
 setting('fontSize','fontValue',' px',v=>{$('display').style.setProperty('--lyric-size',v+'px');center()});
 setting('ahead','aheadValue','',paint);
 addEventListener('resize',()=>{if(detectPhone()){label();if(cur)loadInfo(cur)}center()});
