@@ -2,7 +2,12 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111a2c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Karaoke">
 <title>Radio Karaoke</title>
 <style>
 :root{color-scheme:dark;--bg:#090d18;--muted:#9aa8c2;--accent:#8be9fd;--gold:#ffd166}
@@ -55,6 +60,31 @@ textarea{min-height:130px;resize:vertical;margin-bottom:10px}
 .info h2{font-size:18px;margin:0 0 6px}.info p{margin:0 0 6px;font-size:15px;line-height:1.5;color:#d6deed}.info a{color:var(--accent);font-size:13px}.info section+section{margin-top:20px}
 #infoBtn[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
 @media(max-width:900px){.info{position:absolute;inset:0;width:auto;border:0;background:#0d1424;z-index:3}}
+.m{display:none}
+/* Telefoon: staand en liggend */
+@media (max-width:650px),(pointer:coarse) and (max-height:500px){
+ html{-webkit-text-size-adjust:100%}
+ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+ .w,.info,#infoBtn,.show,.next{display:none}.m{display:inline}
+ .now{padding:calc(8px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 8px calc(14px + env(safe-area-inset-left))}
+ .stations{margin:0 -14px 8px;padding:0 14px}.stations button{padding:0 13px;height:40px;font-size:14px}
+ .nowrow{gap:12px}.pos{font-size:30px}.track h1{font-size:22px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .artist{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tag{font-size:13px}.bar{margin-top:8px;height:3px}
+ .lyrics{padding:0 10px;line-height:1.28;overscroll-behavior:contain}.line{padding:.3em 6px}.line.active{transform:none}.line:hover{background:none}.line:active{background:#ffffff14}
+ .hint{font-size:17px;padding:0 10px}
+ .dock{padding:8px calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+ .controls{flex-wrap:nowrap;gap:5px}.controls .b{height:46px;padding:0 10px;font-size:15px;white-space:nowrap}
+ #radio,#earlier,#later{flex:1 1 auto;padding:0 6px}#full,#more{min-width:40px;padding:0}.delay{min-width:42px;font-size:13px}
+ .status{font-size:13px;margin-top:6px;line-height:1.3}
+ details.more .b{display:block;width:100%;min-height:46px;margin:0 0 10px;text-align:center}
+ details.more{padding-bottom:calc(40px + env(safe-area-inset-bottom))}textarea,input.t{font-size:16px}.settings label{width:100%}.settings input{flex:1;min-width:0;height:32px}
+}
+@media (pointer:coarse) and (max-height:500px) and (orientation:landscape){
+ .stations{margin-bottom:4px}.stations button{height:32px}
+ .track{display:flex;align-items:baseline;gap:10px;white-space:nowrap;overflow:hidden}.track h1{font-size:19px;display:block;text-overflow:ellipsis;white-space:nowrap}.pos{font-size:22px}
+ .bar{margin-top:4px}.now{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:5px}
+ .dock{display:flex;align-items:center;gap:12px;padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}.controls{flex:1.4}.controls .b{height:38px}.status{flex:1;margin:0;text-align:left;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -68,22 +98,23 @@ textarea{min-height:130px;resize:vertical;margin-bottom:10px}
 </div>
 <div class="bar"><i id="progress"></i></div>
 </header>
-<div class="stage"><main class="lyrics" id="display"></main><aside class="info empty" id="info" aria-label="Over de artiest en het nummer"></aside></div>
+<div class="stage"><main class="lyrics" id="display"><noscript><p class="hint" style="padding-top:20vh">Dit is alleen een voorvertoning: scripts staan hier uit. Open deze pagina via een webadres in Safari of Chrome.</p></noscript></main><aside class="info empty" id="info" aria-label="Over de artiest en het nummer"></aside></div>
 <div class="dock">
 <div class="controls">
 <button class="b primary" id="radio">▶ Start radio</button>
-<button class="b" id="earlier" title="Pijl omhoog">Tekst eerder</button>
+<button class="b" id="earlier" title="Pijl omhoog"><span class="w">Tekst eerder</span><span class="m">− Eerder</span></button>
 <span class="delay" id="delay"></span>
-<button class="b" id="later" title="Pijl omlaag">Tekst later</button>
+<button class="b" id="later" title="Pijl omlaag"><span class="w">Tekst later</span><span class="m">Later +</span></button>
 <button class="b" id="infoBtn">Info</button>
-<button class="b" id="full">⛶ Volledig scherm</button>
+<button class="b" id="full" aria-label="Volledig scherm">⛶<span class="w"> Volledig scherm</span></button>
+<button class="b m" id="more" aria-label="Instellingen">⚙︎</button>
 </div>
 <div class="status" id="status" role="status">Verbinden…</div>
 </div>
 </div>
-<details class="more"><summary>Instellingen en handmatig invoeren</summary>
+<details class="more" id="settings"><summary>Instellingen en handmatig invoeren</summary>
 <div class="settings">
-<label>Tekstgrootte <input id="fontSize" type="range" min="20" max="80" value="40"><strong id="fontValue"></strong></label>
+<label>Tekstgrootte <input id="fontSize" type="range" min="16" max="80" value="40"><strong id="fontValue"></strong></label>
 <label>Regels vooruit <input id="ahead" type="range" min="1" max="12" value="5"><strong id="aheadValue"></strong></label>
 <button class="b" id="forget">Timing opnieuw instellen</button>
 </div>
@@ -106,6 +137,7 @@ npo('r2','NPO Radio 2','nporadio2.nl','npo-radio-2','radio2'),
 npo('r3','NPO 3FM','npo3fm.nl','npo-3fm','3fm'),
 stw('538','Radio 538','RADIO538'),dpg('joe','JOE','joe'),dpg('q','Qmusic','qmusic'),
 stw('sky','Sky Radio','SKYRADIO'),stw('ver','Radio Veronica','VERONICA'),stw('100','100% NL','100PNL_MP3','100PNL_MP3_SC')];
+const phone=matchMedia('(max-width:650px),(pointer:coarse) and (max-height:500px)');
 let st=null,upcoming=null,ended=false,polled=false,gen=0;
 const START_DELAY=5;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('t2k.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('t2k.'+k,JSON.stringify(v))}catch{}}};
@@ -173,7 +205,7 @@ const list=d.list.filter(t=>t.start>0).sort((a,b)=>b.start-a.start);
 lastOk=now();lastErr=false;upcoming=d.next||null;
 if(!polled){polled=true;if(!list.length)draw()}
 if(list.length){tracks=list;const over=now()-list[0].end;if(over>-12&&over<120)wait=5}
-}catch{if(g!==gen)return;lastErr=true}
+}catch{if(g!==gen)return;lastErr=true;if(!polled&&!cur)draw()}
 setTimeout(()=>g===gen&&poll(g),wait*1000);
 }
 async function loadShow(g){
@@ -308,6 +340,7 @@ h.textContent=kop;t.textContent=short(p.text,max);a.href=p.url;a.target='_blank'
 s.append(h,t,a);return s;
 }
 async function loadInfo(t){
+ if(phone.matches)return; // op de telefoon geen info, dus ook niet ophalen
 const id=t.id,box=$('info');box.replaceChildren();box.classList.add('empty');
 const [a,n]=await Promise.all([cached('a|'+norm(t.artist),()=>findArtist(t.artist)).catch(()=>null),cached('n|'+keyOf(t),()=>findSong(t.title,t.artist)).catch(()=>null)]);
 if(cur?.id!==id)return;
@@ -343,7 +376,7 @@ audio.src=st.stream+'?t='+Date.now();label();
 try{await audio.play()}catch(e){if(e.name==='NotAllowedError'){stopRadio();return}}
 }
 function stopRadio(){wantRadio=playing=false;t0=drift=0;audio.pause();audio.removeAttribute('src');audio.load();label()}
-function label(){$('radio').textContent=!wantRadio?'▶ Start radio':playing?'■ Stop radio':'Radio verbindt…'}
+function label(){const p=phone.matches;$('radio').textContent=!wantRadio?(p?'▶ Start':'▶ Start radio'):playing?(p?'■ Stop':'■ Stop radio'):p?'Verbindt…':'Radio verbindt…'}
 audio.addEventListener('playing',()=>{playing=true;if(!t0){t0=now();c0=audio.currentTime}label()});
 audio.addEventListener('waiting',()=>{playing=false;label()});
 let again=0;function reconnect(){if(wantRadio){clearTimeout(again);again=setTimeout(()=>wantRadio&&startRadio(),3000)}}
@@ -363,7 +396,7 @@ const d=$('display');d.textContent='';active=-1;
 const pad=()=>{const p=document.createElement('div');p.className='pad';d.append(p)};pad();
 if(ended||!lyr?.lines.length){
 const h=document.createElement('div');h.className='hint';
-h.textContent=ended||(!cur&&polled)?'Er is nu geen nummer bekend: gesprek, nieuws, reclame of een dj-mix. Zodra '+st.name+' een nieuw nummer meldt, verschijnt de tekst vanzelf.':!cur?'Kijken wat er draait op '+st.name+'…':!lyr?'Songtekst laden…':lyr.retry?'De songtekstdienst reageert niet. Ik probeer het zo opnieuw.':'Geen songtekst gevonden voor dit nummer. Onder aan de pagina kun je zelf tekst plakken.';
+h.textContent=ended||(!cur&&polled)?'Er is nu geen nummer bekend: gesprek, nieuws, reclame of een dj-mix. Zodra '+st.name+' een nieuw nummer meldt, verschijnt de tekst vanzelf.':!cur&&lastErr?'Geen verbinding met de zender. Ik blijf het proberen. Open je dit als los bestand? Gebruik dan het webadres in Chrome of Safari.':!cur?'Kijken wat er draait op '+st.name+'…':!lyr?'Songtekst laden…':lyr.retry?'De songtekstdienst reageert niet. Ik probeer het zo opnieuw.':'Geen songtekst gevonden voor dit nummer. Onder aan de pagina kun je zelf tekst plakken.';
 d.append(h);d.scrollTop=0;return;
 }
 lyr.els=lyr.lines.map((l,i)=>{const b=document.createElement('button');b.className='line';b.textContent=l.x;b.title='Klik als je deze regel nu hoort';b.onclick=()=>syncTo(i);d.append(b);return b});
@@ -393,7 +426,7 @@ if(ls[i].gap){const left=ls[i+1]?Math.ceil(ls[i+1].t-el):0;lyr.els[i].textConten
 if(i!==active){active=i;paint();if(n>userScroll)center(true)}
 else if(userScroll&&n>userScroll){userScroll=0;center(true)}
 }
-const s=delayFor(cur);$('delay').textContent='vertraging '+s.toLocaleString('nl-NL',{minimumFractionDigits:1,maximumFractionDigits:1})+' s';
+const s=delayFor(cur);$('delay').textContent=(phone.matches?'':'vertraging ')+s.toLocaleString('nl-NL',{minimumFractionDigits:1,maximumFractionDigits:1})+' s';
 }
 $('status').textContent=n<noteUntil?note:lastErr&&n-lastOk>30&&!manual?'Geen verbinding met '+st.name+'. Ik blijf het proberen.':!polled&&!manual?'Verbinden met '+st.name+'…':ended?'':
 lyr?.lines.length?(lyr.synced?(calib().length||cur.manual||songDelay.has(source()+cur.id)?'Tekst loopt automatisch mee ('+lyr.src+').':'Klik één keer op de regel die je nu hoort, dan loopt alles gelijk.'):'Dit nummer heeft geen tijdcodes, de timing is geschat. Klik op een regel om bij te sturen.'):'';
@@ -405,12 +438,15 @@ $('infoBtn').onclick=()=>{const on=document.body.classList.contains('noinfo');if
 $('radio').onclick=()=>wantRadio?stopRadio():startRadio();
 $('earlier').onclick=()=>nudge(-.5);$('later').onclick=()=>nudge(.5);
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const z=STATIONS[e.key-1];if(z)return choose(z);if(e.key==='ArrowUp'){e.preventDefault();nudge(-.5)}if(e.key==='ArrowDown'){e.preventDefault();nudge(.5)}});
+$('full').hidden=!document.documentElement.requestFullscreen;if($('full').hidden)$('full').style.display='none'; // iPhone kan dit niet
+$('more').onclick=()=>{$('settings').open=true;$('settings').scrollIntoView({behavior:'smooth'})};
+phone.addEventListener('change',()=>{label();center();if(!phone.matches&&cur)loadInfo(cur)});
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
 $('forget').onclick=()=>{store.set('calib.'+st.id+'.pagina',[]);store.set('calib.'+st.id+'.extern',[]);songDelay.clear();say('Timing voor '+st.name+' gewist.')};
 $('useLyrics').onclick=()=>{const v=$('lyricsInput').value.trim();if(cur&&v){own.set(keyOf(cur),v);loadLyrics(cur);scrollTo({top:0})}};
 $('apply').onclick=()=>{const title=$('manualTitle').value.trim(),artist=$('manualArtist').value.trim();if(!title||!artist){say('Vul titel en artiest in.');return}manual={id:'m'+now(),title,artist,start:now(),end:now()+240,manual:true};scrollTo({top:0});tick()};
 $('clear').onclick=()=>{manual=null;scrollTo({top:0});tick()};
-function setting(id,out,unit,fn){const e=$(id);e.value=store.get(id,e.value);const f=()=>{$(out).textContent=e.value+unit;store.set(id,e.value);fn(e.value)};e.oninput=f;f()}
+function setting(id,out,unit,fn){const e=$(id),k=id+(phone.matches?'.telefoon':'');if(phone.matches&&id==='fontSize')e.value=27;e.value=store.get(k,e.value);const f=()=>{$(out).textContent=e.value+unit;store.set(k,e.value);fn(e.value)};e.oninput=f;f()}
 setting('fontSize','fontValue',' px',v=>{$('display').style.setProperty('--lyric-size',v+'px');center()});
 setting('ahead','aheadValue','',paint);
 addEventListener('resize',()=>center());
