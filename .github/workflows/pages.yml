@@ -6,13 +6,13 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # voor de versietag
   pages: write
   id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -23,6 +23,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # ook de tags, voor het versienummer
+      # Elke uitrol hoogt het middelste getal op: 1.12.0 -> 1.13.0. De laatste tag is leidend.
+      # Opnieuw uitrollen van dezelfde commit houdt zijn nummer.
+      - name: Set version
+        id: version
+        run: |
+          tag=$(git tag --points-at HEAD --list 'v*' --sort=-v:refname | head -n 1)
+          if [ -z "$tag" ]; then
+            last=$(git tag --list 'v[0-9]*' --sort=-v:refname | head -n 1)
+            IFS=. read -r major minor patch <<< "${last:-v1.12.0}"
+            tag="$major.$((minor + 1)).0"
+          fi
+          sed -i "s/__VERSION__/${tag#v}/" docs/index.html
+          grep -q "Versie ${tag#v} " docs/index.html
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Versie ${tag#v}" >> "$GITHUB_STEP_SUMMARY"
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
@@ -32,3 +49,9 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+      # Pas taggen als de uitrol gelukt is, zodat een mislukte poging geen nummer overslaat.
+      - name: Tag version
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          git rev-parse -q --verify "refs/tags/$TAG" > /dev/null || { git tag "$TAG" && git push origin "refs/tags/$TAG"; }
