@@ -119,6 +119,15 @@ html.phone.land .controls{flex:1.4}
 html.phone.land .controls .b{height:38px}
 html.phone.land .statusrow{flex:1}
 html.phone.land .status{margin:0;text-align:left;font-size:12px}
+.main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative}
+.videobox{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;overflow:hidden;background:#000}
+.videobox video{width:100%;height:100%;object-fit:contain;display:block}.videobox iframe{width:100%;height:100%;border:0;display:block}
+.main.full .videobox{position:relative;flex:1;min-height:0;width:auto;height:auto;opacity:1;pointer-events:auto}.main.full .lyrics{display:none}
+.main.split .videobox{position:relative;flex:none;width:auto;height:42%;opacity:1;pointer-events:auto}
+html.phone.land .main.split{flex-direction:row}html.phone.land .main.split .videobox{width:42%;height:auto}
+.videobar{display:none;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:9px 14px;border-top:1px solid #2a3855;background:#16213a;font-size:14px;color:#d6deed}.videobar.on{display:flex}.videobar .b{min-height:40px}
+.settings select{background:#0b1220;color:#fff;border:1px solid #354563;border-radius:10px;padding:10px;font:inherit}html.phone .settings select{flex:1;font-size:16px}
+html.phone .settings input[type=checkbox],.settings input[type=checkbox]{flex:none;width:22px;height:22px;accent-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -133,7 +142,8 @@ html.phone.land .status{margin:0;text-align:left;font-size:12px}
 </div>
 <div class="bar"><i id="progress"></i></div>
 </header>
-<div class="stage"><main class="lyrics" id="display"><noscript><p class="hint" style="padding-top:20vh">Dit is alleen een voorvertoning: scripts staan hier uit. Open deze pagina via een webadres in Safari of Chrome.</p></noscript></main><aside class="info empty" id="info" aria-label="Over de artiest en het nummer"></aside></div>
+<div class="stage"><div class="main" id="main"><div class="videobox" id="videoBox"><video id="video" playsinline disableremoteplayback></video></div><main class="lyrics" id="display"><noscript><p class="hint" style="padding-top:20vh">Dit is alleen een voorvertoning: scripts staan hier uit. Open deze pagina via een webadres in Safari of Chrome.</p></noscript></main></div><aside class="info empty" id="info" aria-label="Over de artiest en het nummer"></aside></div>
+<div class="videobar" id="videoBar"><span id="videoText"></span><button class="b" id="videoBtn"></button></div>
 <div class="install" id="install" role="region" aria-label="Op beginscherm zetten"><img src="icon-192.png" alt=""><div><p id="installText"></p><button class="b primary" id="installYes">Toevoegen</button><button class="b" id="installNo">Niet nu</button></div></div>
 <div class="dock">
 <div class="controls">
@@ -153,6 +163,8 @@ html.phone.land .status{margin:0;text-align:left;font-size:12px}
 <div class="settings">
 <label>Tekstgrootte <input id="fontSize" type="range" min="16" max="80" value="40"><strong id="fontValue"></strong></label>
 <label>Felle regels vooruit <input id="ahead" type="range" min="1" max="12" value="5"><strong id="aheadValue"></strong></label>
+<label>Live video <select id="videoMode"><option value="mix">Mix: alleen als er geen nummer is</option><option value="altijd">Altijd, boven de songtekst</option><option value="nooit">Nooit</option></select></label>
+<label><input id="videoWifi" type="checkbox"> Video alleen op wifi</label>
 <button class="b" id="forget">Timing opnieuw instellen</button>
 </div>
 <p class="small">Loopt de tekst niet gelijk? Klik op de regel die je op dat moment hoort. De pagina onthoudt de vertraging, per zender, en apart voor de radio op deze pagina en voor een andere radio of tv.</p>
@@ -165,7 +177,7 @@ html.phone.land .status{margin:0;text-align:left;font-size:12px}
 <audio id="audio" preload="none"></audio>
 <script>
 const $=id=>document.getElementById(id);
-const npo=(id,name,host,ch,ice)=>({id,name,api:'https://www.'+host+'/api/',ch,read:readNpo,stream:'https://icecast.omroep.nl/'+ice+'-bb-mp3'});
+const npo=(id,name,host,ch,ice)=>({id,name,embed:'https://www.'+host+'/online-radio-luisteren/',api:'https://www.'+host+'/api/',ch,read:readNpo,stream:'https://icecast.omroep.nl/'+ice+'-bb-mp3'});
 const dpg=(id,name,host,sid='',path=host)=>({id,name,sid:sid&&'&_station_id='+sid,api:'https://api.'+host+'.nl/2.4/',read:readDpg,stream:'https://stream.'+host+'.nl/'+path+'/mp3'});
 const stw=(id,name,mount,file=mount+'.mp3')=>({id,name,mount,read:readTriton,stream:'https://playerservices.streamtheworld.com/api/livestream-redirect/'+file});
 const STATIONS=[
@@ -174,7 +186,7 @@ npo('r2','NPO Radio 2','nporadio2.nl','npo-radio-2','radio2'),
 npo('r3','NPO 3FM','npo3fm.nl','npo-3fm','3fm'),
 {id:'bnr',name:'BNR',news:true,read:async()=>({list:[]}),stream:'https://stream.bnr.nl/bnr_mp3_128_20'}, // geeft geen speellijst door
 stw('538','Radio 538','RADIO538'),stw('538ns','538 Non-Stop','TLPSTR09'),stw('538-90',"538 90's",'TLPSTR21'),
-dpg('joe','JOE','joe'),dpg('joens','JOE Non-Stop','joe','joe_nl_nonstop','nonstop'),dpg('q','Qmusic','qmusic'),
+dpg('joe','JOE','joe'),dpg('joens','JOE Non-Stop','joe','joe_nl_nonstop','nonstop'),{...dpg('q','Qmusic','qmusic'),video:'https://api.qmusic.nl/2.4/app/redirect/video'},
 stw('sky','Sky Radio','SKYRADIO'),...(new Date().getMonth()===11?[stw('skyx','Sky Radio Christmas','SRGSTR08')]:[]), // alleen in december
 stw('ver','Radio Veronica','VERONICA'),stw('verrock','Veronica Rock Radio','WEB07_MP3','WEB07_MP3_SC'),stw('100','100% NL','100PNL_MP3','100PNL_MP3_SC'),
 stw('kink','KINK','KINK'),{id:'arrow',name:'Arrow',read:readArrow,stream:'https://stream.player.arrow.nl/arrow'}];
@@ -290,7 +302,8 @@ setTimeout(()=>g===gen&&loadShow(g),60000);
 }
 function choose(s){
 if(st===s&&!manual)return;
-const g=++gen;st=s;store.set('station',s.id);manual=null;tracks=[];upcoming=null;cur=lyr=null;ended=polled=false;lastOk=now();lastErr=false;noteUntil=0;
+if(embedOn){const on=embedResume;closeEmbed(false);wantRadio=on}
+const g=++gen;st=s;videoKey='';store.set('station',s.id);manual=null;tracks=[];upcoming=null;cur=lyr=null;ended=polled=false;lastOk=now();lastErr=false;noteUntil=0;
 for(const b of $('stations').querySelectorAll('button')){const on=b.dataset.id===s.id;b.setAttribute('aria-pressed',on);}
 for(const i of ['show','pos','tag','artist'])$(i).textContent='';
 $('title').textContent=s.name;$('nextSong').textContent='nog niet bekend';$('progress').style.width=0;$('now').classList.remove('ended');document.title=s.name+' · Karaoke';
@@ -426,39 +439,106 @@ box.classList.toggle('empty',!a&&!n);box.scrollTop=0;center();
 }
 function setInfo(on){document.body.classList.toggle('noinfo',!on);$('infoBtn').setAttribute('aria-pressed',on);center()}
 
-const audio=$('audio');let wantRadio=false,playing=false,t0=0,c0=0,drift=0;
-const source=()=>wantRadio?'pagina':'extern';
+const audio=$('audio'),video=$('video');let wantRadio=false,playing=false,t0=0,c0=0,drift=0;
+const source=()=>!wantRadio?'extern':!videoOn?'pagina':segs.length?'video':'videokaal';
+const lag=()=>!wantRadio?0:videoOn&&segs.length?videoLag():drift;
 const songDelay=new Map();
 const ck=()=> 'calib.'+st.id+'.'+source();
 // Alleen een geloofwaardige streamvertraging geldt ook voor volgende nummers. Meer verschil hoort bij dat ene nummer.
 const plausible=d=>d>=-10&&d<=45;
 const calib=()=>store.get(ck(),st.id==='r2'?store.get('calib.'+source(),[]):[]).filter(c=>plausible(c.d));
-function baseDelay(){const v=calib().map(c=>c.d).sort((a,b)=>a-b);return v.length?v[(v.length-1)>>1]:START_DELAY}
+function baseDelay(){const v=calib().map(c=>c.d).sort((a,b)=>a-b);return v.length?v[(v.length-1)>>1]:{video:3,videokaal:18}[source()]??START_DELAY}
 function delayFor(t){
 if(t.manual)return songDelay.get(t.id)||0;
-return (songDelay.get(source()+t.id)??baseDelay())+(wantRadio?drift:0);
+return (songDelay.get(source()+t.id)??baseDelay())+lag();
 }
 function setDelay(d){
 if(!cur)return;d=Math.max(-90,Math.min(180,d));
 if(cur.manual){songDelay.set(cur.id,d);return}
-const net=d-(wantRadio?drift:0);songDelay.set(source()+cur.id,net);
+const net=d-lag();songDelay.set(source()+cur.id,net);
 if(lyr?.synced&&lyr.src!=='eigen tekst'&&plausible(net))store.set(ck(),[...calib().filter(c=>c.id!==cur.id),{id:cur.id,d:net}].slice(-5));
 }
 function nudge(s){if(cur){setDelay(delayFor(cur)+s);userScroll=0;tick()}}
 function syncTo(i){if(!cur||!lyr?.lines[i])return;setDelay(now()-cur.start-lyr.lines[i].t);userScroll=0;say(cur.manual||plausible(delayFor(cur))?'Gelijkgezet op deze regel.':'Gelijkgezet, alleen voor dit nummer.');tick()}
 
+/* ---------- Live video ----------
+   Qmusic heeft een open stream: beeld en geluid komen dan samen uit de video, zodat ze gelijk lopen en er niets verspringt als het beeld komt of gaat.
+   De NPO-video is beveiligd en speelt alleen in hun eigen speler; die sluiten we in na een tik. */
+let videoOn=false,hls=null,segs=[],embedOn=false,embedResume=false,sessionOk=false,suspended=false,videoKey='';
+const videoFail=new Set();
+const videoMode=()=>$('videoMode').value;
+function network(){ // 'ok' = wifi, kabel of computer; 'mobiel'; 'onbekend' = telefoon die het niet vertelt (iPhone)
+const c=navigator.connection;
+if(c?.saveData)return 'mobiel';
+if(c?.type&&c.type!=='unknown')return c.type==='wifi'||c.type==='ethernet'?'ok':'mobiel';
+return phone.matches?'onbekend':'ok';
+}
+const videoAllowed=()=>sessionOk||!$('videoWifi').checked||network()==='ok';
+const videoWanted=()=>!!st?.video&&videoMode()!=='nooit'&&!videoFail.has(st.id)&&!suspended&&videoAllowed();
+const videoLag=()=>now()-(segs.reduce((a,b)=>a+b,0)/segs.length+video.currentTime); // vertraging uit de kloktijd in de segmentnamen
+function loadHls(){return window.Hls?Promise.resolve():loadHls.p||(loadHls.p=new Promise((ok,no)=>{const e=document.createElement('script');e.src='hls.light.min.js';e.onload=ok;e.onerror=()=>{loadHls.p=null;no(Error('hls'))};document.head.append(e)}))}
+function stopVideo(){videoOn=false;segs=[];if(hls){hls.destroy();hls=null}video.pause();if(video.hasAttribute('src')){video.removeAttribute('src');video.load()}}
+function stopAudio(){audio.pause();if(audio.hasAttribute('src')){audio.removeAttribute('src');audio.load()}}
+function videoFailed(){if(!videoOn)return;videoFail.add(st.id);setTimeout(id=>videoFail.delete(id),300000,st.id);startRadio()} // terug naar gewone radio
+async function startVideo(){
+const s=st;videoOn=true;label();
+try{
+await loadHls();if(st!==s||!videoOn||!wantRadio)return;
+if(Hls.isSupported()){
+const h=hls=new Hls({startLevel:0,backBufferLength:20});
+h.on(Hls.Events.MANIFEST_PARSED,()=>{videoKey=''});
+h.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal&&h===hls)videoFailed()});
+h.on(Hls.Events.FRAG_CHANGED,(e,{frag})=>{const m=/_(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)_/.exec(frag.relurl||'');if(m&&h===hls){segs.push(Date.UTC(m[1],m[2]-1,m[3],m[4],m[5],m[6])/1000-frag.start);if(segs.length>12)segs.shift()}});
+h.loadSource(s.video);h.attachMedia(video);
+}else if(video.canPlayType('application/vnd.apple.mpegurl'))video.src=s.video;
+else return videoFailed();
+await video.play();
+}catch(e){if(st!==s||!videoOn)return;if(e.name==='NotAllowedError')stopRadio();else if(e.name!=='AbortError')videoFailed()}
+}
+function openEmbed(){
+embedResume=wantRadio;stopRadio();embedOn=true;
+const f=document.createElement('iframe');f.src=st.embed;f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.title='Live video van '+st.name;f.id='embed';$('videoBox').append(f);video.style.display='none';layoutVideo();
+}
+function closeEmbed(resume){if(!embedOn)return;embedOn=false;$('embed')?.remove();video.style.display='';if(resume&&embedResume)startRadio();layoutVideo()}
+function layoutVideo(){
+if(!st)return;
+const none=!manual&&(ended||(!cur&&polled)||!!lyr?.none),mode=videoMode();
+if(embedOn&&(mode==='nooit'||(mode==='mix'&&cur&&!none&&lyr?.lines.length)))return closeEmbed(true); // er is weer een nummer
+const pos=embedOn?'full':videoOn&&playing?(none?'full':mode==='altijd'?'split':''):'';
+const can=mode!=='nooit'&&!videoOn&&(mode==='altijd'||none)&&(!!st.embed||!!st.video&&!videoFail.has(st.id)&&!videoAllowed());
+const bar=embedOn?'embed':can?(st.embed?'npo':network()):'';
+const k=pos+'|'+bar+'|'+st.id+'|'+(hls?.levels?.length||0);if(k===videoKey)return;videoKey=k;
+$('main').className='main '+pos;$('videoBar').classList.toggle('on',!!bar);
+$('videoText').textContent=bar==='npo'?'Live video in de speler van de NPO. Tik daar op “Kijk live”.':bar==='mobiel'?'Je zit niet op wifi. Video kost veel data.':bar==='onbekend'?'Je telefoon vertelt niet of je op wifi zit. Video kost veel data.':'';
+$('videoBtn').textContent=bar==='embed'?'Terug naar songtekst':'▶ Toon live video';
+if(hls?.levels?.length)hls.autoLevelCapping=!pos?0:phone.matches?Math.max(0,hls.levels.findLastIndex?.(l=>l.height<=540)??-1):-1; // beeld niet zichtbaar: laagste kwaliteit
+fit();
+}
+function videoSettings(){store.set('videoMode',videoMode());store.set('videoWifi',$('videoWifi').checked);videoKey='';if(wantRadio&&videoWanted()!==videoOn)startRadio();layoutVideo()}
+$('videoMode').value=store.get('videoMode','mix');$('videoWifi').checked=store.get('videoWifi',true);
+$('videoMode').onchange=$('videoWifi').onchange=videoSettings;
+$('videoBtn').onclick=()=>{if(embedOn)closeEmbed(true);else if(st.embed)openEmbed();else{sessionOk=true;startRadio()}};
+navigator.connection?.addEventListener?.('change',()=>{if(network()==='mobiel')sessionOk=false;if(wantRadio&&videoWanted()!==videoOn)startRadio()});
+// Telefoon op slot of andere app: video stopt dan, gewone radio speelt door.
+document.addEventListener('visibilitychange',()=>{if(!phone.matches)return;if(document.hidden){if(wantRadio&&videoOn){suspended=true;startRadio()}}else if(suspended){suspended=false;if(wantRadio)startRadio()}});
+
 async function startRadio(){
-wantRadio=true;playing=false;drift=0;t0=0;
+closeEmbed(false);wantRadio=true;playing=false;drift=0;t0=0;stopVideo();
+if(videoWanted()){stopAudio();return startVideo()}
 audio.src=st.stream+'?t='+Date.now();label();
 try{await audio.play()}catch(e){if(e.name==='NotAllowedError'){stopRadio();return}}
 }
-function stopRadio(){wantRadio=playing=false;t0=drift=0;audio.pause();audio.removeAttribute('src');audio.load();label()}
+function stopRadio(){wantRadio=playing=false;t0=drift=0;stopVideo();stopAudio();label()}
 function label(){const p=phone.matches;$('radio').textContent=!wantRadio?(p?'▶ Start':'▶ Start radio'):playing?(p?'■ Stop':'■ Stop radio'):p?'Verbindt…':'Radio verbindt…'}
-audio.addEventListener('playing',()=>{playing=true;if(!t0){t0=now();c0=audio.currentTime}label()});
-audio.addEventListener('waiting',()=>{playing=false;label()});
-let again=0;function reconnect(){if(wantRadio){clearTimeout(again);again=setTimeout(()=>wantRadio&&startRadio(),3000)}}
+const media=()=>videoOn?video:audio;
+for(const m of [audio,video]){
+m.addEventListener('playing',()=>{if(m!==media()||!wantRadio)return;playing=true;if(!t0){t0=now();c0=m.currentTime}label()});
+m.addEventListener('waiting',()=>{if(m===media()){playing=false;label()}});
+}
+let again=0;function reconnect(){if(wantRadio&&!videoOn){clearTimeout(again);again=setTimeout(()=>wantRadio&&!videoOn&&startRadio(),3000)}}
 audio.addEventListener('error',reconnect);audio.addEventListener('ended',reconnect);
-setInterval(()=>{if(playing&&t0){const d=(now()-t0)-(audio.currentTime-c0);if(d>20)startRadio();else drift=Math.abs(d)<.25?0:d}},1000);
+video.addEventListener('error',()=>{if(videoOn&&!hls&&video.hasAttribute('src'))videoFailed()});
+setInterval(()=>{if(playing&&t0){const d=(now()-t0)-(media().currentTime-c0);if(d>20)startRadio();else drift=Math.abs(d)<.25?0:d}},1000);
 
 function show(t){
 ended=false;$('now').classList.remove('ended');
@@ -488,7 +568,7 @@ const h=lineH||parseFloat(getComputedStyle(d).fontSize)*1.9;
 root.classList.remove('tall','two');
 if(phone.matches&&$('stations').scrollWidth>$('stations').clientWidth+2)root.classList.add('two');
 root.classList.add('tall');
-if(d.clientHeight<h*9)root.classList.remove('tall','two');
+if((d.clientHeight||$('main').clientHeight)<h*9)root.classList.remove('tall','two');
 const b=$('stations').querySelector('[aria-pressed=true]');if(b)$('stations').scrollLeft=b.offsetLeft-60;
 center();
 }
@@ -499,6 +579,7 @@ d.scrollTo({top:e.offsetTop-d.clientHeight*(document.documentElement.classList.c
 function paint(){const ah=+$('ahead').value;lyr?.els?.forEach((e,i)=>{e.className='line'+(i===active?' active':i<active?' past':'')+(i>active+ah||i<active-5?' far':'')})}
 function tick(){
 if(!st)return;
+layoutVideo();
 const n=now(),t=manual||tracks.find(x=>x.start+delayFor(x)<=n)||tracks[tracks.length-1];
 if(t){
 if(cur?.id!==t.id)show(t);else cur.end=t.end;
